@@ -3,6 +3,7 @@ import re
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlparse
+import json
 
 def scrape_images(urls, alt_pattern, output_dir="downloaded_images"):
     # Compile regex pattern for efficiency
@@ -53,11 +54,21 @@ def scrape_images(urls, alt_pattern, output_dir="downloaded_images"):
             except Exception as e:
                 print(f"⚠️ Failed to download {img_url}: {e}")
 
+def import_config(config_json_path):
+    try:
+        with open(config_json_path, 'r') as file:
+            data = json.load(file)
+        return data
+    except FileNotFoundError:
+        print(f"Error: '{config_json_path}' not found. Please ensure the file exists.")
+    except json.JSONDecodeError:
+        print(f"Error: Invalid JSON format in '{config_json_path}'.")
+
 if __name__ == "__main__":
 
-    chapters = [x for x in range(1112, 1162)]
-    chapters.append(1151.5)
-    chapters.sort()
+    config = import_config('config.json')
+
+    chapters = [x for x in range(config['start_chapter'], config['end_chapter'])]
 
     # Example usage:
     urls_to_scrape = [
